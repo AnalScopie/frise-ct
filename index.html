@@ -5,106 +5,153 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frise Civipédia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, precise working tool for one person (Corine) on a computer
-   IDEA: a measuring rule laid across the season: deadlines above, meetings below
-   PICTURE: the long horizontal scale itself, with an orange pointer on today
-   COLOUR and TYPE: aluminium, black ink, orange pointer; Geist throughout
-   LAYOUT: short title, filters, the scale full width, detail strip, then the list */
-:root{color-scheme:light dark;
- --bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1f2124);--ink:light-dark(#111,#eceef0);
- --mute:light-dark(#5d6168,#9aa0a8);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--accsoft:light-dark(#fff1ea,#3a1d10)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Agenda partagé Civipédia × Couleur Talents.
+   Couleurs : encre bleu nuit (Civipédia), jaune safran (commun aux deux), prune (Couleur Talents). */
+:root{color-scheme:light;
+ --bg:#fffaf0;--card:#fff;--ink:#17202b;--mute:#5a6472;--line:#ebe3cf;
+ --sun:#f8c858;--sunsoft:#fff3cf;--sundeep:#7a4300;
+ --plum:#600868;--plumsoft:#f6eaf6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
-.sub{color:var(--mute);margin:0;max-width:70ch}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
-.bar button,.bar label{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.bar button:focus-visible,.bar label:focus-within,.card:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.bar .sp{flex:1}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:12px}
-.legend i{display:inline-block;width:22px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid var(--ink);background:var(--card)}
-.legend .w{border-style:dashed}.legend .e{border:1px solid var(--line);border-left:4px solid var(--mute)}.legend .u{border-color:var(--acc);background:var(--accsoft)}
-#scroller{overflow-x:auto;overflow-y:hidden;border-block:1px solid var(--line);background:var(--bg);scroll-behavior:smooth}
-#track{position:relative}
-.month{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
-.month span{position:absolute;font-size:13px;color:var(--mute);padding-left:6px;white-space:nowrap}
-.axis{position:absolute;left:0;right:0;height:2px;background:var(--ink)}
-.tick{position:absolute;width:1px;height:8px;background:var(--ink)}
-.today{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);z-index:3}
-.today b{position:absolute;left:6px;font-size:13px;color:var(--acc);white-space:nowrap;background:var(--bg);padding:0 4px}
-.span{position:absolute;height:6px;border-radius:3px;background:var(--mute);opacity:.6}
-.card{position:absolute;width:210px;text-align:left;font:inherit;font-size:13px;line-height:1.35;padding:8px 10px;border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;z-index:2;border:2px solid var(--ink)}
-.card.watch{border-style:dashed}
-.card.ev{border:1px solid var(--line);border-left:4px solid var(--mute)}
-.card.urgent{border-color:var(--acc);background:var(--accsoft)}
-.card.ev.urgent{border-left-color:var(--acc)}
-.card.past{opacity:.5}
-.card.sel{box-shadow:0 0 0 3px var(--acc)}
-.card .d{display:block;font-weight:600;white-space:nowrap}
-.card .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.stem{position:absolute;width:1px;background:var(--line)}
-#detail{background:var(--card);border-bottom:1px solid var(--line)}
-#detail h2{font-size:22px;line-height:1.2;margin:4px 0 8px;font-weight:600}
-#detail .meta{color:var(--mute);font-size:15px}
-#detail p{max-width:75ch;margin:10px 0}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500}
-.empty{color:var(--mute)}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
-td.lk a{display:block;margin-bottom:4px}
-h3{font-size:22px;margin:0 0 12px;font-weight:600}
-table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;overflow:hidden}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
-th{font-weight:500;color:var(--mute);font-size:13px}
-td.dt{white-space:nowrap;font-weight:600}
-td a{color:var(--ink)}
-tr.urgent td.dt{color:var(--acc)}
-.note{font-size:13px;color:var(--mute);margin-top:12px;max-width:80ch}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){#scroller{scroll-behavior:auto}}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{background:var(--ink);color:#fff;padding:28px 0 26px}
+.brands{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;letter-spacing:.02em;color:#d9dde3}
+.brands i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.brands .c{background:var(--sun)}.brands .t{background:#c98ad0}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.1;margin:10px 0 6px;font-weight:800}
+.today-line{font-size:19px;color:#fff;margin:0}
+.today-line b{color:var(--sun)}
+/* Barre de saison : où en est-on */
+.season{margin-top:22px}
+.season .bar{position:relative;height:10px;border-radius:5px;background:#2e3a48}
+.season .fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--sun)}
+.season .dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}
+.months{display:flex;margin-top:8px}
+.months a{flex:1;text-align:center;font-size:13px;color:#b9c1cc;text-decoration:none;padding:6px 0;border-radius:6px;text-transform:capitalize}
+.months a:hover,.months a:focus-visible{color:#fff;background:#2e3a48;outline:none}
+.months a.cur{color:var(--sun);font-weight:800}
+/* À ne pas manquer */
+.soon{margin:-1px 0 0;padding:26px 0 6px}
+h2{font-size:22px;margin:0 0 14px;font-weight:800}
+.soon-list{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.big{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--card);border:2px solid var(--sun);border-radius:14px;padding:14px 16px}
+.big .cd{display:block;font-size:26px;font-weight:800;line-height:1.1}
+.big .cd small{font-size:15px;font-weight:600;color:var(--mute)}
+.big .tt{display:block;margin-top:6px;font-weight:700;line-height:1.3}
+.big .dd{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.big:hover{background:var(--sunsoft)}
+/* Filtres */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px}
+.filters button{font:inherit;font-weight:700;font-size:16px;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:6px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.l-dl{background:var(--sun)}.l-w{border:2px dashed var(--mute)}.l-ev{background:var(--plum)}.l-st{background:#4a5563}
+/* Frise verticale */
+.past-toggle{font:inherit;font-size:15px;font-weight:700;color:var(--mute);background:none;border:2px dashed var(--line);border-radius:12px;width:100%;min-height:46px;margin:14px 0 4px;cursor:pointer}
+.month-h{position:sticky;top:0;z-index:2;background:var(--bg);margin:0;padding:18px 0 8px;font-size:20px;font-weight:800;text-transform:capitalize;border-bottom:2px solid var(--line)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:69px;top:0;bottom:0;width:2px;background:var(--line)}
+.row{display:grid;grid-template-columns:58px 24px 1fr;gap:0 10px;align-items:start;padding:10px 0}
+.date{text-align:right;line-height:1.1;padding-top:6px}
+.date b{display:block;font-size:24px;font-weight:800}
+.date span{font-size:13px;color:var(--mute)}
+.pin{width:16px;height:16px;border-radius:50%;margin:12px auto 0;position:relative;z-index:1;border:3px solid var(--bg)}
+.row.dl .pin{background:var(--sun);box-shadow:0 0 0 2px var(--sundeep)}
+.row.w .pin{background:var(--bg);box-shadow:0 0 0 2px var(--mute)}
+.row.ev .pin{background:var(--plum)}
+.row.st .pin{background:#4a5563}
+.item{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:10px 14px}
+.row.dl .item{border-left-color:var(--sun)}
+.row.w .item{border-left-color:#c3c9d1}
+.row.ev .item{border-left-color:var(--plum)}
+.row.st .item{border-left-color:#4a5563}
+.item:hover{box-shadow:0 2px 10px rgba(23,32,43,.10)}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:6px;padding:1px 8px;margin-right:6px}
+.row.dl .tag{background:var(--sunsoft);color:var(--sundeep)}
+.row.w .tag{background:#eef0f3;color:var(--mute)}
+.row.ev .tag{background:var(--plumsoft);color:var(--plum)}
+.row.st .tag{background:#e8ecf1;color:#2e3a48}
+.when{font-size:14px;font-weight:700;color:var(--mute)}
+.when.hot{color:#b42318}
+.item .tt{display:block;font-weight:700;line-height:1.35;margin-top:3px}
+.item .sub{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.row.past{opacity:.55}
+.now{display:grid;grid-template-columns:58px 24px 1fr;gap:0 10px;align-items:center;padding:6px 0;scroll-margin-top:60px}
+.now .pin{width:22px;height:22px;background:var(--ink);box-shadow:0 0 0 3px var(--sun);margin:0 auto}
+.now p{margin:0;font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;justify-self:start}
+.now p b{color:var(--sun)}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.empty{color:var(--mute);padding:20px 0}
+footer{color:var(--mute);font-size:14px;padding:30px 0 50px;border-top:1px solid var(--line);margin-top:30px}
+footer a{color:var(--ink)}
+/* Fiche détaillée */
+dialog{border:0;border-radius:18px;padding:0;max-width:600px;width:calc(100% - 24px);color:var(--ink);background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(23,32,43,.55)}
+.dlg{padding:22px 22px 20px;border-top:8px solid var(--sun)}
+.dlg.ev{border-top-color:var(--plum)}.dlg.st{border-top-color:#4a5563}.dlg.w{border-top-color:var(--mute)}
+.dlg h3{font-size:23px;line-height:1.2;margin:8px 0 12px;font-weight:800}
+.facts{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:16px}
+.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.dlg p{margin:0 0 14px}
+.dlg .help{font-size:14px;color:var(--mute);background:#f5f6f8;border-radius:10px;padding:8px 12px}
+.links{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.links a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 16px;border-radius:10px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+.links a:first-child{background:var(--ink);border-color:var(--ink);color:#fff}
+.links a::after{content:"↗";font-weight:800}
+.close{float:right;font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+@media(max-width:560px){body{font-size:16px}.row,.now{grid-template-columns:44px 20px 1fr;gap:0 8px}.tl::before{left:53px}.date b{font-size:20px}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="band">
- <h1>Opportunités et événements Civipédia</h1>
- <p class="sub">Au-dessus de la ligne : dates limites des appels et dates où revérifier un appel clos. En dessous : les rencontres et événements. Cliquez sur une carte pour le détail et les liens : page officielle, comptes rendus internes et fiche dans la grande base. Données au 3 décembre 2026.</p>
- <div class="bar" role="toolbar" aria-label="Filtres">
-  <button id="f-all" aria-pressed="true">Tout</button>
-  <button id="f-opp" aria-pressed="false">Opportunités</button>
-  <button id="f-ev" aria-pressed="false">Événements</button>
-  <label><input type="checkbox" id="past"> Afficher le passé</label>
-  <span class="sp"></span>
-  <button id="prev" aria-label="Reculer d'un mois">← Mois</button>
-  <button id="now">Aujourd'hui</button>
-  <button id="next" aria-label="Avancer d'un mois">Mois →</button>
+<header>
+ <div class="wrap">
+  <div class="brands"><i class="c"></i>Civipédia <span aria-hidden="true">×</span> <i class="t"></i>Couleur Talents</div>
+  <h1>Notre agenda</h1>
+  <p class="today-line" id="todayLine"></p>
+  <div class="season" aria-hidden="true"><div class="bar"><div class="fill" id="fill"></div><div class="dot" id="dot"></div></div></div>
+  <nav class="months" id="months" aria-label="Aller au mois"></nav>
+ </div>
+</header>
+<main class="wrap">
+ <section class="soon" aria-labelledby="soonH">
+  <h2 id="soonH">Prochaines dates limites</h2>
+  <div class="soon-list" id="soon"></div>
+ </section>
+ <div class="filters" role="group" aria-label="Afficher">
+  <button data-m="all" aria-pressed="true">Tout</button>
+  <button data-m="opp" aria-pressed="false">Appels à projets</button>
+  <button data-m="ev" aria-pressed="false">Rencontres</button>
+  <button data-m="st" aria-pressed="false">Suivi commercial</button>
  </div>
  <div class="legend">
-  <span><i></i>Date limite</span><span><i class="w"></i>Appel clos, à revérifier</span><span><i class="e"></i>Événement</span><span><i class="u"></i>Dans les 45 jours</span>
+  <span><i class="l-dl"></i>Date limite pour candidater</span>
+  <span><i class="l-w"></i>À surveiller (l'appel peut rouvrir)</span>
+  <span><i class="l-ev"></i>Rencontre ou événement</span>
+  <span><i class="l-st"></i>Étape d'une démarche commerciale</span>
  </div>
-</div>
-<div id="scroller" tabindex="0" aria-label="Frise chronologique, défilement horizontal"><div id="track"></div></div>
-<div id="detail" class="band" aria-live="polite"><p class="empty">Cliquez sur une carte de la frise pour afficher son détail ici.</p></div>
-<div class="band">
- <h3>Liste à venir</h3>
- <table class="stack" id="list"><thead><tr><th>Date</th><th>Type</th><th>Intitulé</th><th>Organisateur</th><th>Liens</th></tr></thead><tbody></tbody></table>
- <p class="note">Source : <a href="https://docs.google.com/spreadsheets/d/1OXgIHtFdEAUjvVo5kdIM0uCVMVHC634Fyl-VTxsW3ko/edit" target="_blank" rel="noopener">grande base Civipédia</a>, onglets Opportunites et Événements, lus le 03/12/2026. Les documents internes s’ouvrent avec un compte Civipédia. Les « dates à revérifier » sont des repères pour guetter une nouvelle édition, pas des dates limites. Un événement passé marqué « prévu » n'a pas été confirmé. Événements sans date : ciné-débat de Sathonay-Camp Citoyens (décembre 2026, à confirmer).</p>
-</div>
+ <button class="past-toggle" id="pastBtn" aria-expanded="false"></button>
+ <div id="tl"></div>
+</main>
+<footer class="wrap">
+ Touchez une ligne pour voir le détail et les liens. Le bouton « Voir le suivi complet » et les documents internes s'ouvrent avec un compte Google Civipédia.<br>
+ Données tirées des tableaux de suivi et de la <a href="https://docs.google.com/spreadsheets/d/1OXgIHtFdEAUjvVo5kdIM0uCVMVHC634Fyl-VTxsW3ko/edit" target="_blank" rel="noopener">grande base Civipédia</a>, mises à jour le 3 décembre 2026. Sans date pour l'instant : ciné-débat de Sathonay-Camp Citoyens (décembre 2026).
+</footer>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dlg" id="dlgBody"></div></dialog>
 <script>
 {
 const TODAY=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
 const D=s=>{const[a,b,c]=s.split('/').map(Number);return new Date(c,b-1,a)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
-// k: dl = date limite, w = à revérifier, ev = événement
 const SRC={"0272": ["Suivi des démarches (classeur)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit"], "0213": ["Règlement Audacity 2026-2027", "https://www.saintnazaireagglo.fr/wp-content/uploads/sites/2/2026/09/20260909_reglement-audacity-awards1.pdf"], "0284": ["Sélection des appels, Représentation de la Commission", "https://france.representation.ec.europa.eu/selectionaap_da"], "0319": ["Annonce Pays de Blain", "https://www.pays-de-blain.com/actualites/une-maison-de-garde-barriere-cherche-son-activite-economique/"], "0320": ["Cahier des charges de l’AMI", "https://www.pays-de-blain.com/app/uploads/2026/11/AMI_Maison_de_garde_Cahier_des_charges.pdf"], "0313": ["Site du Prix de la démocratie", "https://www.prixdelademocratie.org/"], "0180": ["Annonce AMF", "https://www.amf.asso.fr/documents-le-prix-la-democratie-revient-pour-une-nouvelle-edition-/42920"], "0315": ["Agence Erasmus+ : appel 2027", "https://agence.erasmusplus.fr/programme-erasmus/appel-a-propositions/"], "0314": ["Agence Erasmus+ : nouveautés 2027", "https://agence.erasmusplus.fr/2026/11/18/lappel-a-propositions-2027-est-lance-avec-quelques-nouveautes/"], "0131": ["Appel Démocratie 2025-2026", "https://www.fondscitoyen.eu/appel-a-projets-democratie-2025-2026"], "0065": ["Article : le Fonds rejoint l’OFAJ", "https://lepetitjournal.com/berlin/actualites/fonds-citoyen-rejoint-ofaj-451252"], "0128": ["EACEA : appels CERV 2026", "https://www.eacea.ec.europa.eu/news-events/news/2026-cerv-programme-calls-proposals-funding-and-tenders-portal-2025-12-17_en"], "0129": ["CERV Réseaux de villes 2026", "https://www.fundingprogrammesportal.gov.cy/en/call/networks-of-towns-en-2026/"], "0062": ["Communiqué du CESE européen", "https://www.eesc.europa.eu/fr/news-media/press-releases/eescs-civil-society-week-2026-has-set-course-stronger-democracy-and-civic-engagement-eu"], "0309": ["Fondation Afnic : financements", "https://www.fondation-afnic.fr/fr/Financements.htm"], "0308": ["Présentation du Lab à la Fondation Afnic", "https://drive.google.com/file/d/1PD6U-fEvLxc4uE_OJxPMqdXG62Qjd_x5/view"], "0285": ["Appel FTJ DREETS", "https://pays-de-la-loire.dreets.gouv.fr/Appel-a-Projets-FTJ-Attenuer-les-Effets-de-la-Transition-Ecologique-et"], "0286": ["Appel FTJ 2026 (fse.gouv.fr)", "https://fse.gouv.fr/les-appels-a-projets/pays-de-la-loire-2026-ftj-reconversion-et-developpement-des-competences-des"], "0056": ["Appel à initiatives du Forum", "https://rm.coe.int/appel-a-presentation-d-initiative-pour-le-forum-mondial-de-la-democrat/48802b61b5"], "0332": ["Texte de l’AMI DRAAF", "https://draaf.pays-de-la-loire.agriculture.gouv.fr/IMG/pdf/telechargez_l_appel_a_manifestation_d_interet.pdf"], "0329": ["Démarche en ligne DREETS", "https://demarche.numerique.gouv.fr/commencer/dreets-pays-de-la-loire-appel-a-projets-2026-progr"], "0330": ["Résultats Mieux manger pour tous", "https://pays-de-la-loire.dreets.gouv.fr/sites/pays-de-la-loire.dreets.gouv.fr/IMG/pdf/communication-resultats-mmpt.pdf"], "0331": ["Programme national", "https://solidarites.gouv.fr/programme-mieux-manger-pour-tous"], "0130": ["Fondation de France : appels", "https://www.fondationdefrance.org/fr/appels-a-projets"], "0060": ["Règlement du CAPC", "https://www.prefectures-regions.gouv.fr/irecontenu/telechargement/137433/1004091/file/Reglement CAPC.odt.pdf"], "0044": ["Agenda de Crossac", "https://www.crossac.fr/agenda/rassemblement-voitures-et-motos/"], "0011": ["Compte rendu de la réunion", "https://docs.google.com/document/d/169-5uTi2DBo3ULFTOc06Lzca06d8DETfb2mmPox0BKI/edit"], "0163": ["Compte rendu RDV Cami Salié", "https://docs.google.com/document/d/1TsuUORNa5eD4RQBD5a3rDyvI0WtDpslLdS4qqgcxBYA/edit"], "0162": ["Projet Ateliers du Cami Salié × Civipédia", "https://docs.google.com/document/d/1lnwVxr7Axo7rcBWt1F93uu54HlhO7IP6EASHO9gjWg0/edit"], "0296": ["Compte rendu du 12/10 (POC Coop-Ère)", "https://docs.google.com/document/d/1L_WxnKhzoBvJHJljyvvID6dry--MZM0E8V0Za-OeSn4/edit"], "0164": ["Compte rendu RDV du 14/10", "https://docs.google.com/document/d/1porq9rlG0Yu2MdE9oyKzNPSlgBbed4OS-zmysMjf74s/edit"], "0173": ["Récits fraternels et démocratiques", "https://docs.google.com/document/d/19Cy0-DV41TJox3MxaQY0OIhiG_-Uv9EqfxY6sJjzjw8/edit"], "0207": ["Pitch Récits fraternels", "https://docs.google.com/document/d/1zXLqH_VYpcZToJrqFuFhL8EM0SPpTvu4QnNdtKrPWIk/edit"], "0208": ["Présentation Récits fraternels", "https://docs.google.com/presentation/d/1XRf4TRQQRM7J_jw-YQAux50RJRHNuBdHLO4aJUANWSA/edit"], "0134": ["Dossier d’agrément CNFEL", "https://drive.google.com/file/d/1f2TdQ7cpjPWwbIW058SWPF81etXbeC4Y/view"], "0169": ["Civipedia_Opportunités.xlsx", "https://drive.google.com/file/d/1-KyCM_86wjjAkIWUM36LoADZdWCAHPqV/view"], "0280": ["Réunions d’équipe hebdomadaires", "https://docs.google.com/document/d/1KSDRTxlEy0KYVCYlOZxOXhjZJWHGaoJcrrwv4mi1qHk/edit"], "0171": ["Civipédia × Géorésilience", "https://docs.google.com/document/d/11u9J0u5fV1VbZQjLF3b93T-PQYeCXm11EjdVELwjIoA/edit"], "0172": ["Pistes partenariat Géorésilience", "https://docs.google.com/document/d/18d-AEd1I4wLdgCs5S59mhiQhMaQ0ep068qC0DoWXgcE/edit"], "0311": ["Site de la Cigales À bon port", "https://abonport.cigales-paysdelaloire.fr/"], "0312": ["Fiche Cigales À bon port", "https://drive.google.com/file/d/1zvjiLQotfsCCCwDVgBBTV_t-IuJPnbCG/view"], "0046": ["Agenda de Crossac", "https://www.crossac.fr/agenda/un-arbre-une-vie/"], "0063": ["Site des Rencontres", "https://www.deciderensemble.com/rencontres-2/rencontres-2026"], "0303": ["Planification EGC", "https://docs.google.com/spreadsheets/d/1RO6yUJaNIr6G2HNmhvc1se2re8uYLudjmVw8EEk31-Q/edit"], "0179": ["Programme du Congrès (AMF)", "https://www.amf.asso.fr/m/congres26/programme.php"], "0057": ["Site du Salon des maires", "https://www.salondesmaires.com/"], "0184": ["Pilotage hebdo CPC", "https://docs.google.com/document/d/19iny5HsbwPjpXwBQjbKTWzdXjJNclhJ9sM1Ud_6L4MA/edit"], "0281": ["Dossier AGO du 28.11.2026", "https://drive.google.com/drive/folders/1hOe_DJjStbBwxfs7TlV0jBhcYdQ6-2h_"], "0234": ["Préparation de l’AG", "https://docs.google.com/document/d/13_RwycGdxyfMNNhg1qQjMHplu55NbSGYU9Pv3JasQEU/edit"], "0273": ["Projet de statuts (AGE 2027)", "https://docs.google.com/document/d/1pZRecF895rcLzLcL41GTgPhbU-ewRMs7gV_S-14HJwc/edit"], "0181": ["Compte rendu RDV Récit démocratique", "https://docs.google.com/document/d/16_mCZS0wJNtr2eOmgPmr3l-l-xFpiWeNIVEuZWqM9y8/edit"], "VS3": ["Dossier de consultation VS3 (archive WhatsApp)", "https://drive.google.com/file/d/1VWQ8vN4nNoWuJdSuuYTAyLonvT1_BFkI/view"]};
 const REF=[["O11", ["0272"]], ["O9", ["0213"]], ["O13", ["0284"]], ["O17", ["0320"]], ["O20", ["VS3"]], ["O8", ["0313", "0180"]], ["O12", ["0284"]], ["O16", ["0314"]], ["O5", ["0131", "0065"]], ["O2", ["0128"]], ["O3", ["0129"]], ["O1", ["0062"]], ["O15", ["0308"]], ["O14", ["0285", "0286"]], ["O7", ["0056"]], ["O19", []], ["O18", ["0330", "0331"]], ["O4", ["0130"]], ["O6", ["0060"]], ["V19", ["0044"]], ["V12", ["0011"]], ["V32", []], ["V33", []], ["V34", []], ["V24", ["0163"]], ["V48", ["0272"]], ["V35", ["0296"]], ["V36", []], ["V25", ["0163", "0162"]], ["V28", ["0164"]], ["V46", ["0272"]], ["V47", ["0272"]], ["V37", []], ["V38", []], ["V39", []], ["V41", ["0173", "0207", "0208"]], ["V21", ["0056"]], ["V51", ["0134"]], ["V43", []], ["V45", ["0272", "0162"]], ["V53", ["0169"]], ["V54", ["0280"]], ["V30", ["0171", "0172"]], ["V44", []], ["V60", ["0311", "0312"]], ["V20", ["0046"]], ["V23", ["0063", "0303"]], ["V31", ["0179", "0057", "0184"]], ["V59", ["0308", "0309"]], ["V52", ["0281", "0234", "0273"]], ["V42", ["0181", "0173", "0184"]], ["V27", ["0164"]]];
 const BASE='https://docs.google.com/spreadsheets/d/1OXgIHtFdEAUjvVo5kdIM0uCVMVHC634Fyl-VTxsW3ko/edit';
-const links=it=>{const L=[];if(it.u)L.push(['Page officielle',it.u]);for(const id of it.src){const x=SRC[id];if(x&&x[1]&&!L.some(l=>l[1]===x[1]))L.push(x)}const n=Number(it.ref.slice(1));L.push([it.ref[0]==='O'?'Fiche dans la base (Opportunités)':'Fiche dans la base (Événements)',`${BASE}#gid=${it.ref[0]==='O'?900017:1352607931}&range=A${n+1}`]);return L};
+const links=it=>{if(it.lk)return [...(it.u?[['Page officielle',it.u]]:[]),...it.lk];const L=[];if(it.u)L.push(['Page officielle',it.u]);for(const id of it.src){const x=SRC[id];if(x&&x[1]&&!L.some(l=>l[1]===x[1]))L.push(x)}const n=Number(it.ref.slice(1));L.push([it.ref[0]==='O'?'Fiche dans la base (Opportunités)':'Fiche dans la base (Événements)',`${BASE}#gid=${it.ref[0]==='O'?900017:1352607931}&range=A${n+1}`]);return L};
 const items=[
  {k:'dl',d:'20/11/2026',t:'ORCOD-IN – formations et ateliers pour les habitants des copropriétés',o:'EPF Île-de-France',p:'Paris / Seine-Saint-Denis',x:"Marché à bons de commande, jusqu'à 258 000 € HT. Réponse envisagée avec Coop-Ère."},
  {k:'dl',d:'30/11/2026',h:'12 h',t:'Audacity Awards 2026-2027',o:'Saint-Nazaire Agglomération',p:'Arrondissement de Saint-Nazaire',x:'5 000 € par lauréat (3 défis), prix spéciaux de 2 500 €. Pistes : Civipédia (innovation sociale) ou Couleur Talents pour CoopTracker (produit ou service). Jury le 11/02/2027.',u:'https://www.saintnazaireagglo.fr/infos-et-demarches/entreprises/audacity-awards/'},
@@ -143,7 +190,7 @@ const items=[
  {k:'ev',d:'29/10/2026',t:'Rencontre technique Coop-Ère (Valentin)',o:'Anne Povie',p:'',s:'Réalisé'},
  {k:'ev',d:'30/10/2026',t:'Projet « Récits fraternels » au CA du Labo de la Fraternité',o:'',p:'',s:'Prévu'},
  {k:'ev',d:'02/11/2026',e:'03/11/2026',t:'14e Forum mondial de la démocratie',o:'Conseil de l’Europe',p:'Strasbourg',s:'Prévu'},
- {k:'ev',d:'03/11/2026',t:'Commission CNFEL – agrément formation des élus de Couleur Talents',o:'CNFEL',p:'',s:'Prévu',x:'Décision attendue vers le 03/12/2026 : elle permettra aux collectivités de financer ces formations sur leurs fonds de formation des élus.'},
+ {k:'ev',d:'03/11/2026',t:'Commission CNFEL – agrément formation des élus de Couleur Talents',o:'CNFEL',p:'',s:'Prévu',x:'Passage en commission repoussé : décision attendue début 2027. Elle permettra aux collectivités de financer ces formations sur leurs fonds de formation des élus.'},
  {k:'ev',d:'03/11/2026',t:'Séance articles et posts LinkedIn Act4Global Impact / Civipédia',o:'',p:'Visio',s:'Prévu'},
  {k:'ev',d:'04/11/2026',t:'CA des Ateliers du Cami Salié – partenariat Civipédia',o:'',p:'Pau',s:'Prévu'},
  {k:'ev',d:'05/11/2026',t:'Présentation aux financeurs – mobilité de Crossac',o:'',p:'',s:'Prévu'},
@@ -158,72 +205,148 @@ const items=[
  {k:'ev',d:'28/11/2026',t:'Assemblée générale ordinaire de Civipédia',o:'Civipédia',p:'',s:'Prévu',x:'Élection d’un conseil d’administration. AGE de modification des statuts reportée à 2027.'},
  {k:'ev',d:'10/12/2026',t:'Rencontre à l’AMF – feuille de route Civipédia / Labo de la Fraternité',o:'AMF',p:'Paris',s:'Prévu'},
  {k:'ev',d:'27/01/2027',t:'3e Sommet Ben Vivo',o:'Benvivo',p:'Bordeaux',s:'Prévu',x:'Thème : la bienveillance.'}
-].map((it,i)=>{it.ref=REF[i][0];it.src=REF[i][1];it.i=i;it.D=D(it.d);it.E=it.e?D(it.e):it.D;return it});
+,
+{"k": "st", "d": "08/06/2026", "t": "Appel d'offres OFB : Décision d'y aller et dépôt de la réponse", "o": "Office français de la biodiversité", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A11"]]},
+{"k": "st", "d": "28/08/2026", "t": "IP2A – « La coopération dans l'apprentissage » : Rendez-vous IP2A à Paris (3 pistes de travail)", "o": "IP2A", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A10"]]},
+{"k": "st", "d": "07/09/2026", "t": "Reyrieux – participation citoyenne : Envoi de la plaquette formation", "o": "Commune de Reyrieux", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A7"]]},
+{"k": "st", "d": "14/09/2026", "t": "Grandchamps – convention citoyenne : Piste présentée en point hebdo Civipédia", "o": "Commune de Grandchamps", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A15"]]},
+{"k": "st", "d": "14/09/2026", "t": "Longueil-Sainte-Marie – exploration : Piste présentée en point hebdo Civipédia", "o": "Commune de Longueil-Sainte-Marie", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A16"]]},
+{"k": "st", "d": "14/09/2026", "t": "Thorigny-sur-Marne – séminaire formaction : Piste présentée en point hebdo Civipédia", "o": "Commune de Thorigny-sur-Marne", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A14"]]},
+{"k": "st", "d": "28/09/2026", "t": "Contacts du congrès ANPP : Retour ANPP en point hebdo (une vingtaine de prospects)", "o": "Élus rencontrés à Châteauroux", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A13"]]},
+{"k": "st", "d": "28/09/2026", "t": "Reyrieux – participation citoyenne : Retour de la conseillère déléguée Démocratie locale", "o": "Commune de Reyrieux", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A7"]]},
+{"k": "st", "d": "29/09/2026", "t": "IP2A – « La coopération dans l'apprentissage » : Échange Laurence / directrice d'IP2A", "o": "IP2A", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A10"]]},
+{"k": "st", "d": "29/09/2026", "t": "Reyrieux – participation citoyenne : Proposition de prochains pas par Christophe", "o": "Commune de Reyrieux", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A7"]]},
+{"k": "st", "d": "05/10/2026", "t": "Couleur Talents – formation RACI : Proposition d'Anne-Laure et cadrage par Corine", "o": "Couleur Talents", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A6"]]},
+{"k": "st", "d": "09/10/2026", "t": "Pau – stratégie participative : Séance de travail Armelle / Christophe (stratégie d'intervention)", "o": "Ville / Agglomération de Pau", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A2"]]},
+{"k": "st", "d": "12/10/2026", "t": "Pau – stratégie participative : Envoi de la note d'intention", "o": "Ville / Agglomération de Pau", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A2"]]},
+{"k": "st", "d": "14/10/2026", "t": "Appel d'offres ORCOD-IN : Parution de l'avis", "o": "EPF Île-de-France", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A12"]]},
+{"k": "st", "d": "15/10/2026", "t": "Ateliers du Cami Salié – prévention des chutes : Partage du dossier et de la trame du projet", "o": "Les Ateliers du Cami Salié", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A3"]]},
+{"k": "st", "d": "16/10/2026", "t": "IP2A – « La coopération dans l'apprentissage » : Envoi de la proposition de formation", "o": "IP2A", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A10"]]},
+{"k": "st", "d": "16/10/2026", "t": "Appel d'offres OFB : Courrier de rejet reçu (offre classée 6e)", "o": "Office français de la biodiversité", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A11"]]},
+{"k": "st", "d": "19/10/2026", "t": "Contacts du congrès ANPP : Relance des contacts décidée", "o": "Élus rencontrés à Châteauroux", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A13"]]},
+{"k": "st", "d": "19/10/2026", "t": "Appel d'offres OFB : Relance décidée en point hebdo", "o": "Office français de la biodiversité", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A11"]]},
+{"k": "st", "d": "19/10/2026", "t": "Appel d'offres ORCOD-IN : Décision de proposer un partenariat à Coop-Ère", "o": "EPF Île-de-France", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A12"]]},
+{"k": "st", "d": "20/10/2026", "t": "Colloque enquête publique – formations concertation : Mail de Christophe aux organisateurs", "o": "Commissaires enquêteurs de Lyon", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A8"]]},
+{"k": "st", "d": "23/10/2026", "t": "Couleur Talents – formation RACI : Mail d'Anne-Laure : approche simple et pragmatique", "o": "Couleur Talents", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A6"]]},
+{"k": "st", "d": "26/10/2026", "t": "Banques africaines – formation à la coopération : Opportunité évoquée en préparation de l'AG", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A17"]]},
+{"k": "st", "d": "27/10/2026", "t": "Demande entrante « Infos formation » : Réception de la demande", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A9"]]},
+{"k": "st", "d": "28/10/2026", "t": "Appel d'offres Ille-et-Vilaine : Courrier de rejet reçu (trois lots non retenus)", "o": "Département d'Ille-et-Vilaine", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A18"]]},
+{"k": "st", "d": "29/10/2026", "t": "Vertou – VéloBus citoyen : Point Samuel / Christophe après le rendez-vous avec le maire", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "30/10/2026", "t": "Ateliers du Cami Salié – prévention des chutes : V2 du projet de partenariat", "o": "Les Ateliers du Cami Salié", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A3"]]},
+{"k": "st", "d": "30/10/2026", "t": "Demande entrante « Infos formation » : Réponse écrite d'Armelle", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A9"]]},
+{"k": "st", "d": "30/10/2026", "t": "Vertou – VéloBus citoyen : Envoi du dossier complété au maire", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "02/11/2026", "t": "Pau – stratégie participative : Semaine de présentation de la note au DGS", "o": "Ville / Agglomération de Pau", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A2"]]},
+{"k": "st", "d": "02/11/2026", "t": "Appel d'offres Cergy (Opco santé) : Annoncé perdu au point hebdo formation", "o": "Université de Cergy-Pontoise", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A19"]]},
+{"k": "st", "d": "03/11/2026", "t": "Pau – stratégie participative : Point d'avancement : note jugée bonne, formation-action, lancement visé en janvier 2027", "o": "Ville / Agglomération de Pau", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A2"]]},
+{"k": "st", "d": "03/11/2026", "t": "Colloque enquête publique – formations concertation : Relancer pour caler un échange", "o": "Commissaires enquêteurs de Lyon", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A8"]]},
+{"k": "st", "d": "04/11/2026", "t": "Appel d'offres ORCOD-IN : Décision de ne pas répondre confirmée", "o": "EPF Île-de-France", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A12"]]},
+{"k": "st", "d": "05/11/2026", "t": "Ateliers du Cami Salié – prévention des chutes : Retour du groupe après le CA des Ateliers", "o": "Les Ateliers du Cami Salié", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A3"]]},
+{"k": "st", "d": "05/11/2026", "t": "Pau – stratégie participative : Envoi de la note d'intention corrigée", "o": "Ville / Agglomération de Pau", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A2"]]},
+{"k": "st", "d": "05/11/2026", "t": "Couleur Talents – formation RACI : Fiche programme envoyée ; facturation en attente de la validation du NDA", "o": "Couleur Talents", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A6"]]},
+{"k": "st", "d": "05/11/2026", "t": "Couleur Talents – formation RACI : Choix du cadre administratif (mandat Couleur Talents ou NDA de Christophe)", "o": "Couleur Talents", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A6"]]},
+{"k": "st", "d": "05/11/2026", "t": "Demande entrante « Infos formation » : Caler l'échange téléphonique", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A9"]]},
+{"k": "st", "d": "06/11/2026", "t": "Vertou – VéloBus citoyen : Premier budget d'amorçage (VéloBus et WoodyBus) envoyé par Samuel", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "09/11/2026", "t": "Équipe formation : Réunion de stratégie commerciale de l'équipe formation", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=2"]]},
+{"k": "st", "d": "09/11/2026", "t": "IP2A – « La coopération dans l'apprentissage » : Fiche coopération de 4 jours acceptée au catalogue IP2A", "o": "IP2A", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A10"]]},
+{"k": "st", "d": "09/11/2026", "t": "Contacts du congrès ANPP : Piste « Châteauroux » abandonnée", "o": "Élus rencontrés à Châteauroux", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A13"]]},
+{"k": "st", "d": "10/11/2026", "t": "Vertou – VéloBus citoyen : Réponse de Nantes Métropole : besoin de temps pour clarifier un accompagnement", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "10/11/2026", "t": "Équipe formation : Agrément CNFEL : relance du secrétariat par Anne-Laure", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=2"]]},
+{"k": "st", "d": "16/11/2026", "t": "Équipe formation : Agrément CNFEL : passage en commission repoussé, décision attendue début 2027", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=2"]]},
+{"k": "st", "d": "16/11/2026", "t": "Pornichet – formation management : Prospection confiée à Magali", "o": "Mairie de Pornichet", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A20"]]},
+{"k": "st", "d": "16/11/2026", "t": "Convention citoyenne sur le médicament : Opportunité présentée au point d'équipe après un premier rendez-vous", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A21"]]},
+{"k": "st", "d": "17/11/2026", "t": "Vertou – VéloBus citoyen : Détail du temps d'animation locale envoyé par Samuel", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "17/11/2026", "t": "Couleur Talents – formation RACI : Dossier déposé à l'OPCO (fiche « ADV et Chaîne de valeur »)", "o": "Couleur Talents", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A6"]]},
+{"k": "st", "d": "19/11/2026", "t": "Vertou – VéloBus citoyen : Rencontre WoodyBus avec Place au Vélo et Nantes Métropole", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "19/11/2026", "t": "Vertou – VéloBus citoyen : Présentation du chiffrage de l'amorçage au comité de pilotage citoyen", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "21/11/2026", "t": "Pau – stratégie participative : Installation des conseils de quartier par le maire de Pau", "o": "Ville / Agglomération de Pau", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A2"]]},
+{"k": "st", "d": "25/11/2026", "t": "Vertou – VéloBus citoyen : Rendez-vous AMF au Congrès des maires : piste d'un troisième territoire pilote (Saint-Ay)", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "26/11/2026", "t": "Couleur Talents – formation RACI : Session fixée au 04/12 ; prise en charge de l'OPCO non confirmée", "o": "Couleur Talents", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A6"]]},
+{"k": "st", "d": "26/11/2026", "t": "Nay – fabrique culturelle occitane : Première rencontre à la journée de l'ESS de Pau", "o": "Association occitane de Nay", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A22"]]},
+{"k": "st", "d": "04/12/2026", "t": "Couleur Talents – formation RACI : Session de formation « ADV et Chaîne de valeur » (après-midi)", "o": "Couleur Talents", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A6"]]},
+{"k": "st", "d": "05/12/2026", "t": "Vertou – VéloBus citoyen : Amorçage envisagé à Mauves-sur-Loire (marché de Noël), sous réserve de financement", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "08/12/2026", "t": "Équipe formation : Échange Petits Débrouillards / Civipédia (formation « Animateur local de coopération »), 15 h-16 h 30", "o": "", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=2"]]},
+{"k": "st", "d": "08/12/2026", "t": "Vertou – VéloBus citoyen : Intervention de Samuel au CA de Place au Vélo", "o": "Ville de Vertou", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A4"]]},
+{"k": "st", "d": "14/12/2026", "t": "IP2A – « La coopération dans l'apprentissage » : Reprise de contact après le congrès de la FNADIR", "o": "IP2A", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/10zPZ9w_LOuIWNLkmG5e_kbJg8QnCzNiK2JIZjFjt3kg/edit#gid=0&range=A10"]]},
+{"k": "st", "d": "04/02/2027", "t": "Récits fraternels et démocratiques : temps fort du bêta test (date visée)", "o": "Labo de la Fraternité, États Généraux Communaux", "x": "Bêta test dans 2 ou 3 communes pionnières en janvier 2027.", "lk": [["Voir le suivi complet (compte Civipédia)", "https://docs.google.com/spreadsheets/d/1GqdhQEBDqZW5Qj8MrUguT3soq0Jn3uZ5MlxYcnumOVs/edit#gid=2&range=A16"]]}
+].map((it,i)=>{const r=REF[i]||['',[]];it.ref=r[0];it.src=r[1];it.i=i;it.D=D(it.d);it.E=it.e?D(it.e):it.D;return it});
 
-const KL={dl:'Date limite',w:'À revérifier',ev:'Événement'};
-const PX=6,CW=210,GAP=10,CH=64,AX=40;
-let mode='all',showPast=false,sel=null;
-const sc=document.getElementById('scroller'),tr=document.getElementById('track');
+const KL={dl:'Date limite',w:'À surveiller',ev:'Rencontre',st:'Suivi commercial'};
+const match=it=>mode==='all'||(mode==='opp'&&(it.k==='dl'||it.k==='w'))||mode===it.k;
 const days=(a,b)=>Math.round((b-a)/864e5);
-const urgent=it=>it.E>=TODAY&&days(TODAY,it.D)<=45;
+const fmtL=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmt=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const mKey=d=>d.getFullYear()+'-'+d.getMonth();
+const mName=d=>d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
 const isPast=it=>it.E<TODAY;
+function rel(it){
+ if(it.D<=TODAY&&it.E>=TODAY&&it.e)return 'En cours';
+ const n=days(TODAY,it.D);
+ if(n===0)return "Aujourd'hui";if(n===1)return 'Demain';if(n===-1)return 'Hier';
+ if(n>0)return n<=60?`Dans ${n} jours`:`Dans ${Math.round(n/30)} mois`;
+ return -n<=60?`Il y a ${-n} jours`:`Il y a ${Math.round(-n/30)} mois`;
+}
+const hot=it=>it.k==='dl'&&!isPast(it)&&days(TODAY,it.D)<=14;
+const linkLabel=l=>l[0].startsWith('Fiche dans la base')?'Voir le suivi complet (compte Civipédia)':l[0];
+let mode='all',showPast=false;
 
-function visible(){return items.filter(it=>(mode==='all'||(mode==='opp')===(it.k!=='ev'))&&(showPast||!isPast(it)))}
+/* En-tête : date du jour et barre de saison */
+document.getElementById('todayLine').innerHTML=`Aujourd'hui : <b>${esc(fmtL(TODAY))}</b>`;
+const sStart=new Date(TODAY.getMonth()>=8?TODAY.getFullYear():TODAY.getFullYear()-1,8,1);
+const sEnd=new Date(sStart.getFullYear(),sStart.getMonth()+10,1);
+const pct=Math.max(0,Math.min(100,(TODAY-sStart)/(sEnd-sStart)*100));
+document.getElementById('fill').style.width=pct+'%';document.getElementById('dot').style.left=pct+'%';
+let mh='';for(let m=new Date(sStart);m<sEnd;m.setMonth(m.getMonth()+1)){const cur=mKey(m)===mKey(TODAY);mh+=`<a href="#m-${mKey(m)}" data-k="${mKey(m)}" class="${cur?'cur':''}"${cur?' aria-current="date"':''}>${esc(m.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))}</a>`}
+const monthsEl=document.getElementById('months');monthsEl.innerHTML=mh;
 
-function pack(list,x){const rows=[];for(const it of list){const l=x(it.D);let r=rows.findIndex(end=>end+GAP<=l);if(r<0){r=rows.length;rows.push(0)}rows[r]=l+CW;it.row=r}return rows.length}
+/* Prochaines dates limites */
+const nextDl=items.filter(i=>i.k==='dl'&&!isPast(i)).sort((a,b)=>a.D-b.D).slice(0,3);
+document.getElementById('soon').innerHTML=nextDl.map(it=>`<button class="big" data-i="${it.i}"><span class="cd">${esc(rel(it))}</span><span class="tt">${esc(it.t)}</span><span class="dd">${esc(fmt(it.D))}${it.h?' à '+esc(it.h):''}</span></button>`).join('')||'<p class="empty">Aucune date limite à venir.</p>';
 
+/* Frise */
 function draw(){
- const vis=visible().sort((a,b)=>a.D-b.D);
- const min=new Date(Math.min(...vis.map(v=>v.D),TODAY));min.setDate(1);
- const maxT=Math.max(...vis.map(v=>v.E),TODAY);const max=new Date(maxT);max.setMonth(max.getMonth()+1,15);
- const x=d=>days(min,d)*PX+20;
- const W=x(max)+CW;
- const top=vis.filter(v=>v.k!=='ev'),bot=vis.filter(v=>v.k==='ev');
- const nt=pack(top,x),nb=pack(bot,x);
- const axisY=AX+Math.max(nt,1)*(CH+GAP)+24;
- const H=axisY+30+Math.max(nb,1)*(CH+GAP)+10;
- let h='';
- for(let m=new Date(min);m<=max;m.setMonth(m.getMonth()+1)){const l=x(m);h+=`<div class="month" style="left:${l}px"><span style="top:8px">${esc(m.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))}</span></div>`}
- h+=`<div class="axis" style="top:${axisY}px"></div>`;
- const tx=x(TODAY);h+=`<div class="today" style="left:${tx}px"><b style="top:${axisY+8}px">Aujourd’hui</b></div>`;
- for(const it of vis){
-  const l=x(it.D),up=it.k!=='ev';
-  const y=up?AX+it.row*(CH+GAP):axisY+30+it.row*(CH+GAP);
-  const sy=up?y+CH:axisY,sh=up?axisY-(y+CH):y-axisY;
-  h+=`<div class="stem" style="left:${l}px;top:${sy}px;height:${Math.max(sh,0)}px"></div><div class="tick" style="left:${l}px;top:${axisY-3}px"></div>`;
-  if(it.e)h+=`<div class="span" style="left:${l}px;width:${Math.max(x(it.E)-l,6)}px;top:${axisY+6}px"></div>`;
-  const cls=['card',it.k==='w'?'watch':'',it.k==='ev'?'ev':'',urgent(it)?'urgent':'',isPast(it)?'past':'',sel===it.i?'sel':''].join(' ');
-  const when=it.e?`${fmt(it.D)} → ${fmt(it.E)}`:fmt(it.D)+(it.h?' · '+it.h:'');
-  h+=`<button class="${cls}" data-i="${it.i}" style="left:${l}px;top:${y}px;height:${CH}px" title="${esc(it.t)}"><span class="d">${esc(KL[it.k])} · ${esc(when)}</span><span class="t">${esc(it.t)}</span></button>`;
+ const vis=items.filter(match).sort((a,b)=>a.D-b.D||a.i-b.i);
+ const nPast=vis.filter(isPast).length;
+ const pb=document.getElementById('pastBtn');
+ pb.hidden=nPast===0;pb.setAttribute('aria-expanded',String(showPast));
+ pb.textContent=showPast?'Masquer ce qui est passé':`Voir aussi ce qui est passé (${nPast})`;
+ const shown=vis.filter(it=>showPast||!isPast(it));
+ let h='',curM=null,nowDone=false;
+ const nowRow=`<li class="now" id="now"><span></span><div class="pin"></div><p>Aujourd'hui · <b>${esc(TODAY.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</b></p></li>`;
+ for(const it of shown){
+  const k=mKey(it.D);
+  if(!nowDone&&it.D>=TODAY){
+   if(curM!==mKey(TODAY)){if(curM!==null)h+='</ol>';h+=`<h3 class="month-h" id="m-${mKey(TODAY)}">${esc(mName(TODAY))}</h3><ol class="tl">`;curM=mKey(TODAY)}
+   h+=nowRow;nowDone=true;
+  }
+  if(k!==curM){if(curM!==null)h+='</ol>';h+=`<h3 class="month-h" id="m-${k}">${esc(mName(it.D))}</h3><ol class="tl">`;curM=k}
+  const when=it.e?`${it.D.getDate()}→${it.E.getDate()} ${it.E.toLocaleDateString('fr-FR',{month:'short'})}`:'';
+  const sub=[it.o,it.p].filter(Boolean).join(' · ');
+  h+=`<li class="row ${it.k}${isPast(it)?' past':''}"><div class="date"><b>${it.D.getDate()}</b><span>${esc(it.D.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''))}</span></div><div class="pin"></div><button class="item" data-i="${it.i}"><span class="tag">${esc(KL[it.k])}</span><span class="when${hot(it)?' hot':''}">${esc(rel(it))}${when?' · '+esc(when):''}${it.h?' · '+esc(it.h):''}</span><span class="tt">${esc(it.t)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:''}</button></li>`;
  }
- tr.style.width=W+'px';tr.style.height=H+'px';tr.innerHTML=h;
- tr.dataset.tx=tx;
- list();
+ if(!nowDone){if(curM!==mKey(TODAY)){if(curM!==null)h+='</ol>';h+=`<h3 class="month-h" id="m-${mKey(TODAY)}">${esc(mName(TODAY))}</h3><ol class="tl">`;curM=mKey(TODAY)}h+=nowRow}
+ if(curM!==null)h+='</ol>';
+ document.getElementById('tl').innerHTML=h||'<p class="empty">Rien à afficher.</p>';
+ /* liens de mois sans contenu : renvoyer au mois suivant qui existe */
+ for(const a of monthsEl.querySelectorAll('a')){const ids=[...document.querySelectorAll('.month-h')].map(x=>x.id);const want='m-'+a.dataset.k;const[y,m]=a.dataset.k.split('-').map(Number);const target=ids.find(id=>{const[yy,mm]=id.slice(2).split('-').map(Number);return yy*12+mm>=y*12+m});a.href='#'+(ids.includes(want)?want:(target||'now'))}
 }
 
-function detail(it){
- const el=document.getElementById('detail');
- const when=it.e?`du ${fmt(it.D)} au ${fmt(it.E)}`:fmt(it.D)+(it.h?' à '+it.h:'');
- const meta=[KL[it.k],when,it.o,it.p,it.s?(it.s==='Prévu'&&isPast(it)?'Prévu, tenue non confirmée':it.s):''].filter(Boolean).map(esc).join(' · ');
- el.innerHTML=`<div class="meta">${meta}</div><h2>${esc(it.t)}</h2>${it.x?`<p>${esc(it.x)}</p>`:''}<div class="links">${links(it).map((l,j)=>`<a class="${j===0?'btn':'btn sec'}" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div>`;
+/* Fiche détaillée */
+const dlg=document.getElementById('dlg'),body=document.getElementById('dlgBody');
+function open(it){
+ const when=it.e?`du ${fmt(it.D)} au ${fmt(it.E)}`:fmtL(it.D)+(it.h?' à '+it.h:'');
+ const etat=it.s?(it.s==='Prévu'&&isPast(it)?'Prévu (tenue non confirmée)':it.s):'';
+ const facts=[['Quand',when+' · '+rel(it)],['Type',KL[it.k]],[it.k==='st'?'Avec':'Organisé par',it.o],['Lieu',it.p],['État',etat]].filter(f=>f[1]);
+ const help=it.k==='w'?'<p class="help">Ce n\'est pas une date limite : c\'est le moment de vérifier si un nouvel appel est ouvert.</p>':'';
+ body.className='dlg '+it.k;
+ body.innerHTML=`<button class="close" id="dlgClose">Fermer ✕</button><span class="tag" style="background:${({ev:'var(--plumsoft)',dl:'var(--sunsoft)',st:'#e8ecf1'})[it.k]||'#eef0f3'};color:${({ev:'var(--plum)',dl:'var(--sundeep)',st:'#2e3a48'})[it.k]||'var(--mute)'}">${esc(KL[it.k])}</span><h3 id="dlgT">${esc(it.t)}</h3><dl class="facts">${facts.map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>${it.x?`<p>${esc(it.x)}</p>`:''}${help}<div class="links">${links(it).map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(linkLabel(l))}</a>`).join('')}</div>`;
+ document.getElementById('dlgClose').onclick=()=>dlg.close();
+ dlg.showModal();
 }
-
-function list(){
- const rows=items.filter(it=>it.E>=TODAY).filter(it=>mode==='all'||(mode==='opp')===(it.k!=='ev')).sort((a,b)=>a.D-b.D);
- document.querySelector('#list tbody').innerHTML=rows.map(it=>`<tr class="${urgent(it)?'urgent':''}"><td class="dt">${esc(it.e?fmt(it.D)+' → '+fmt(it.E):fmt(it.D))}</td><td>${esc(KL[it.k])}</td><td>${esc(it.t)}</td><td>${esc(it.o||it.p)}</td><td class="lk">${links(it).map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Rien à venir pour ce filtre.</td></tr>';
-}
-
-function goToday(){sc.scrollLeft=Math.max(0,Number(tr.dataset.tx)-sc.clientWidth*0.25)}
-
-tr.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;sel=Number(b.dataset.i);for(const c of tr.querySelectorAll('.card.sel'))c.classList.remove('sel');b.classList.add('sel');detail(items[sel])});
-for(const [id,m] of [['f-all','all'],['f-opp','opp'],['f-ev','ev']])document.getElementById(id).addEventListener('click',()=>{mode=m;for(const b of document.querySelectorAll('.bar [aria-pressed]'))b.setAttribute('aria-pressed',String(b.id===id));draw();goToday()});
-document.getElementById('past').addEventListener('change',e=>{showPast=e.target.checked;draw();goToday()});
-document.getElementById('now').addEventListener('click',goToday);
-document.getElementById('prev').addEventListener('click',()=>sc.scrollBy({left:-30*PX*1.5}));
-document.getElementById('next').addEventListener('click',()=>sc.scrollBy({left:30*PX*1.5}));
-sc.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){sc.scrollBy({left:120});e.preventDefault()}if(e.key==='ArrowLeft'){sc.scrollBy({left:-120});e.preventDefault()}});
-sc.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&!e.shiftKey){sc.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
-draw();requestAnimationFrame(goToday);
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&!dlg.contains(b))open(items[Number(b.dataset.i)])});
+for(const b of document.querySelectorAll('.filters button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('.filters button'))x.setAttribute('aria-pressed',String(x===b));draw()});
+document.getElementById('pastBtn').addEventListener('click',()=>{showPast=!showPast;draw();if(!showPast)document.getElementById('now')?.scrollIntoView()});
+draw();
 }
 </script>
 </body>
